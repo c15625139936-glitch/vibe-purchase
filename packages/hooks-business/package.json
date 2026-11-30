@@ -1,0 +1,46 @@
+{
+  "name": "@vibe-purchase/hooks-business",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build && tsc -p tsconfig.dts.json",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "dependencies": {
+    "@vibe-purchase/request": "workspace:*",
+    "@vibe-purchase/request-react": "workspace:*",
+    "@vibe-purchase/model": "workspace:*",
+    "@vibe-purchase/model-core": "workspace:*",
+    "@vibe-purchase/utils": "workspace:*",
+    "@vibe-purchase/mock": "workspace:*",
+    "@vibe-purchase/contracts": "workspace:*",
+    "@vibe-purchase/env-config": "workspace:*",
+    "@vibe-purchase/log": "workspace:*",
+    "@vibe-purchase/runtime-core": "workspace:*",
+    "@vibe-purchase/runtime-mock": "workspace:*",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "react": "^19.0.0",
+    "@types/react": "^19.0.0",
+    "@testing-library/react": "^16.0.0",
+    "@testing-library/user-event": "^14.5.0",
+    "jsdom": "^26.0.0"
+  }
+}
