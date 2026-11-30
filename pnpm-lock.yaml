@@ -149,6 +149,37 @@ importers:
         specifier: 'catalog:'
         version: 3.2.7(@types/node@22.20.7)
 
+  packages/repo:
+    dependencies:
+      '@vibe-purchase/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@vibe-purchase/db-core':
+        specifier: workspace:*
+        version: link:../db-core
+      '@vibe-purchase/log':
+        specifier: workspace:*
+        version: link:../log
+      '@vibe-purchase/model':
+        specifier: workspace:*
+        version: link:../model
+      '@vibe-purchase/model-core':
+        specifier: workspace:*
+        version: link:../model-core
+      '@vibe-purchase/types':
+        specifier: workspace:*
+        version: link:../types
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vite:
+        specifier: 'catalog:'
+        version: 7.3.8(@types/node@22.20.7)
+      vitest:
+        specifier: 'catalog:'
+        version: 3.2.7(@types/node@22.20.7)
+
   packages/request:
     dependencies:
       '@vibe-purchase/log':

@@ -1,0 +1,35 @@
+{
+  "name": "@vibe-purchase/repo",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build && tsc -p tsconfig.dts.json",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@vibe-purchase/db-core": "workspace:*",
+    "@vibe-purchase/contracts": "workspace:*",
+    "@vibe-purchase/types": "workspace:*",
+    "@vibe-purchase/log": "workspace:*",
+    "@vibe-purchase/model": "workspace:*",
+    "@vibe-purchase/model-core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
