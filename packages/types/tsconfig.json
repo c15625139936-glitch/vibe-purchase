@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "noEmit": true,
+    // types 包纯 TS 工具类型，不依赖 Node API
+    "types": []
+  },
+  "include": ["src"]
+}
