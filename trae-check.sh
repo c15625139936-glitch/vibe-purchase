@@ -5,7 +5,9 @@ set -euo pipefail
 
 STAGE="${1:-all}"
 if [[ "${STAGE}" =~ ^[0-9]+$ ]]; then
-  STAGE="$(printf '%02d' "${STAGE}")"
+  STAGE="${STAGE#0}"
+  if [[ -z "${STAGE}" ]]; then STAGE="0"; fi
+  if [[ ${#STAGE} -eq 1 ]]; then STAGE="0${STAGE}"; fi
 fi
 
 step() {

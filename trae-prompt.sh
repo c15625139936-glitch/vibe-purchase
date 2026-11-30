@@ -11,7 +11,10 @@ if [[ $# -lt 1 ]]; then
   exit 0
 fi
 
-STAGE="$(printf '%02d' "$1")"
+STAGE="${1:-}"
+STAGE="${STAGE#0}"
+if [[ -z "${STAGE}" ]]; then STAGE="0"; fi
+if [[ ${#STAGE} -eq 1 ]]; then STAGE="0${STAGE}"; fi
 FILE="$(find docs/trae-prompts -maxdepth 1 -name "S${STAGE}-*.md" -print | sort | head -1)"
 
 if [[ -z "${FILE}" ]]; then
