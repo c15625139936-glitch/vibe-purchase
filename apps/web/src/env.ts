@@ -1,6 +1,7 @@
 // src/env.ts · vite 环境读取 + defineEnv
+import { z } from "zod";
 import { defineEnv, viteEnvSource } from "@vibe-purchase/env-config";
-// vite 环境 source 通过 getter 延迟读取 import.meta.env
+
 const viteGetter = (): Record<string, string | undefined> => {
   const v = import.meta.env as unknown as Record<string, string | undefined>;
   return {
@@ -9,17 +10,17 @@ const viteGetter = (): Record<string, string | undefined> => {
     VITE_API_BASE_URL: v.VITE_API_BASE_URL,
   };
 };
-const WEB_SCHEMA = {
-  VITE_APP_ENV: { default: "dev" },
-  VITE_API_MODE: { default: "mock" },
-  VITE_API_BASE_URL: { optional: true },
-};
-// 这里定义 env 对象，允许直接读取
-const raw = defineEnv(
-  // @ts-expect-error schema 类型在运行时处理
+
+const WEB_SCHEMA = z.object({
+  VITE_APP_ENV: z.enum(["dev", "prod", "test"]).default("dev"),
+  VITE_API_MODE: z.enum(["mock", "server"]).default("mock"),
+  VITE_API_BASE_URL: z.string().url().optional(),
+});
+
+export const env = defineEnv(
+  // @ts-expect-error Zod v4 vs env-config ZodTypeAny 兼容问题（运行时 OK）
   WEB_SCHEMA,
   [viteEnvSource(viteGetter)],
-) as any;
-export const env = raw;
-export const APP_MODE: "mock" | "server" = (raw.VITE_API_MODE ?? "mock") as any;
-export const API_BASE_URL: string | undefined = raw.VITE_API_BASE_URL;
+);
+export const APP_MODE: "mock" | "server" = env.VITE_API_MODE;
+export const API_BASE_URL: string | undefined = env.VITE_API_BASE_URL;

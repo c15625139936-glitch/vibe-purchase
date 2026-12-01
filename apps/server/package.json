@@ -6,7 +6,10 @@
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -17,22 +20,24 @@
   },
   "dependencies": {
     "@vibe-purchase/api": "workspace:*",
-    "@vibe-purchase/repo": "workspace:*",
+    "@vibe-purchase/contracts": "workspace:*",
+    "@vibe-purchase/db-core": "workspace:*",
+    "@vibe-purchase/env-config": "workspace:*",
+    "@vibe-purchase/log": "workspace:*",
+    "@vibe-purchase/mock": "workspace:*",
     "@vibe-purchase/model": "workspace:*",
     "@vibe-purchase/model-core": "workspace:*",
-    "@vibe-purchase/contracts": "workspace:*",
+    "@vibe-purchase/repo": "workspace:*",
+    "@vibe-purchase/request": "workspace:*",
     "@vibe-purchase/types": "workspace:*",
-    "@vibe-purchase/log": "workspace:*",
-    "@vibe-purchase/env-config": "workspace:*",
-    "@vibe-purchase/db-core": "workspace:*",
-    "@vibe-purchase/mock": "workspace:*",
-    "@vibe-purchase/request": "workspace:*"
+    "cors": "^2.8.6"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/node": "^22.10.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
-    "zod": "catalog:",
-    "@types/node": "^22.10.0"
+    "zod": "catalog:"
   }
 }

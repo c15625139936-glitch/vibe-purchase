@@ -10,7 +10,6 @@ export default defineConfig({
     outDir: "dist", emptyOutDir: true, sourcemap: true,
     rollupOptions: {
       input: resolve(__dirname, "index.html"),
-      external: ["antd/dist/reset.css"],
     },
   },
 });

@@ -9,7 +9,7 @@ export const materialCategory = defineModel({
     { logicalName: "id", zodSchema: z.string().uuid() },
     {
       logicalName: "categoryCode",
-      zodSchema: z.string().regex(/^CAT\d{4}$/).max(16),
+      zodSchema: z.string().regex(/^CAT\d{4,}$/).max(16),
       column: { unique: true },
     },
     { logicalName: "name", zodSchema: z.string().max(100) },
@@ -23,7 +23,7 @@ export const materialCategory = defineModel({
     },
     {
       logicalName: "status",
-      zodSchema: z.enum(["draft", "active", "inactive"]),
+      zodSchema: z.enum(["draft", "active", "inactive"]).default("active"),
     },
     { logicalName: "createdAt", zodSchema: z.string().datetime() },
     { logicalName: "updatedAt", zodSchema: z.string().datetime() },

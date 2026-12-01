@@ -4,7 +4,7 @@ import { Card, Table, App, Button, Form, Input, Modal, Select, Space, Popconfirm
 import { PageHeader } from "./PageHeader.js";
 import { useProcurement } from "@vibe-purchase/hooks-business";
 
-const CAT_CODE_RE = /^CAT\d{4}$/;
+const CAT_CODE_RE = /^CAT\d{4,}$/;
 
 export function MaterialCategories() {
   const { hooks } = useProcurement();
@@ -25,9 +25,11 @@ export function MaterialCategories() {
 
   const handleSubmit = async () => {
     const v = await form.validateFields();
+    // merge default status（antd initialValues 不含 Form.Item name 的字段 validateFields 不返回）
+    const payload = { status: "active", ...v };
     try {
-      if (editing) await update.mutate({ ...v, id: editing.id });
-      else await create.mutate(v);
+      if (editing) await update.mutate({ ...payload, id: editing.id });
+      else await create.mutate(payload);
       setModalOpen(false); list.refetch(); message.success("保存成功");
     } catch (e: any) { message.error(e?.message ?? "保存失败"); }
   };

@@ -4,9 +4,16 @@ import { fromRow } from "@vibe-purchase/model-core";
 import type { IResolvedModel } from "@vibe-purchase/model-core";
 import { snakeToCamel, camelToSnake } from "./case-utils.js";
 
-/** REST 资源名规则：tableName + "s"（supplier → /suppliers） */
+/** REST 资源名规则：tableName 下划线→连字符 + 复数（supplier→suppliers, material_category→material-categories, category→categories） */
 export function resourcePath(model: IResolvedModel): string {
-  return `/${model.tableName}s`;
+  const base = model.tableName.replaceAll("_", "-");
+  // 特殊 case：pricing 保持单数（server 注册的 resource name 是 "pricing" 不是 "pricings"）
+  if (base === "pricing") return "/pricing";
+  // 复数规则：以 y 结尾（非元音+y）→ 变 ies
+  const plural = /[^aeiou]y$/.test(base)
+    ? base.slice(0, -1) + "ies"
+    : base + "s";
+  return `/${plural}`;
 }
 
 export function toSnake<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
@@ -67,15 +74,14 @@ export function createEntityApi<T extends Record<string, unknown>>(
       return adaptRow<T>(model, row);
     },
     async create(data, headers) {
-      const snakeBody = toSnake(data as Record<string, unknown>);
-      const row = await http.post<unknown>(path, snakeBody, headers ? { headers } : undefined);
+      // 直接传 camelCase（server API 期望 camelCase）
+      const row = await http.post<unknown>(path, data, headers ? { headers } : undefined);
       const result = adaptRow<T>(model, row);
       if (!result) throw new Error("create 返回空数据");
       return result;
     },
     async update(id, data, headers) {
-      const snakeBody = toSnake(data as Record<string, unknown>);
-      const row = await http.put<unknown>(`${path}/${id}`, snakeBody, headers ? { headers } : undefined);
+      const row = await http.put<unknown>(`${path}/${id}`, data, headers ? { headers } : undefined);
       const result = adaptRow<T>(model, row);
       if (!result) throw new Error("update 返回空数据");
       return result;

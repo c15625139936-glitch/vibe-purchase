@@ -127,6 +127,7 @@ export function createHttpClient(options: IHttpClientOptions = {}): IHttpClient 
           requestId,
           retryAfterMs,
           message: (resp.data as { message?: string } | undefined)?.message,
+          data: resp.data,
         });
       } catch (e) {
         clearTimeout(timer);

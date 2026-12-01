@@ -52,21 +52,36 @@ export function Contracts() {
   };
 
   const handleSubmitForm = async () => {
-    const v = await form.validateFields();
+    let v: any;
+    try {
+      v = await form.validateFields();
+      console.log("✅ validateFields OK, keys:", Object.keys(v));
+    } catch (e: any) {
+      console.log("❌ validateFields FAILED:", JSON.stringify(e?.errorFields ?? e?.message ?? e).slice(0, 500));
+      message.error(e?.message ?? "表单校验失败");
+      return;
+    }
     const check = z.object({
       contractNo: z.string().regex(CONTRACT_NO_RE, "合同号格式错误"),
       contractType: z.enum(["PO", "NDA"]),
       totalAmount: z.string().regex(AMOUNT_RE, "金额最多 2 位小数"),
-    }).safeParse(v);
+    }).passthrough().safeParse(v);
     if (!check.success) {
-      message.error(check.error.issues.map((i: any) => i.message).join("; "));
+      const issues = check.error.issues;
+      console.log("❌ ZOD ISSUES:", JSON.stringify(issues).slice(0, 500));
+      message.error(issues.map((i: any) => `${i.path?.join(".") || ""}: ${i.message}`).join("; "));
       return;
     }
     try {
-      if (editing) await update.mutate({ ...v, id: editing.id });
-      else await create.mutate(v);
+      // 加 status: "draft"（前端 Modal 没 status Form.Item，但 server 要求必填）
+      const payload = { status: "draft", ...v };
+      if (editing) await update.mutate({ ...payload, id: editing.id });
+      else await create.mutate(payload);
       setModalOpen(false); list.refetch(); message.success("保存成功");
-    } catch (e: any) { message.error(e?.message ?? "保存失败"); }
+    } catch (e: any) {
+      console.log("❌ create.mutate FAILED:", e);
+      message.error(e?.message ?? "保存失败");
+    }
   };
 
   return (

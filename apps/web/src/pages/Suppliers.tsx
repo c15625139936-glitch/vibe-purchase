@@ -6,7 +6,7 @@ import { useProcurement } from "@vibe-purchase/hooks-business";
 import { SupplierName } from "@vibe-purchase/biz-components";
 import { StatusTag } from "@vibe-purchase/components";
 
-const CODE_RE = /^SUP\d{4}$/;
+const CODE_RE = /^SUP\d{4,}$/;
 const CREDIT_RE = /^[0-9A-Z]{18}$/;
 const labels = {
   active: { label: "启用", color: "#52c41a" },
@@ -38,8 +38,9 @@ export function Suppliers() {
     if (!CODE_RE.test(v.supplierCode)) { message.error("编码格式：SUP+4 位数字"); return; }
     if (!CREDIT_RE.test(v.creditCode)) { message.error("信用代码：18 位大写字母或数字"); return; }
     try {
-      if (editing) await update.mutate({ ...v, id: editing.id });
-      else await create.mutate(v);
+      const payload = { status: "active", ...v };
+      if (editing) await update.mutate({ ...payload, id: editing.id });
+      else await create.mutate(payload);
       setModalOpen(false); list.refetch(); message.success("保存成功");
     } catch (e: any) { message.error(e?.message ?? "保存失败"); }
   };

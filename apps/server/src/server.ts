@@ -85,6 +85,19 @@ export function createServer(app = createApp()) {
   const openapiSpec = generateOpenAPI(app.registry);
 
   const server = http.createServer(async (req, res) => {
+    // ─── CORS 头（所有响应 + preflight） ───
+    const origin = req.headers.origin as string | undefined;
+    if (origin) {
+      res.setHeader("access-control-allow-origin", origin);
+      res.setHeader("access-control-allow-credentials", "true");
+      res.setHeader("access-control-allow-methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+      res.setHeader("access-control-allow-headers", "content-type,authorization,x-request-id,idempotency-key");
+      res.setHeader("access-control-max-age", "86400");
+    }
+    if ((req.method ?? "GET").toUpperCase() === "OPTIONS") {
+      res.writeHead(204); res.end(); return;
+    }
+
     const requestId = req.headers["x-request-id"] as string | undefined ?? crypto.randomUUID();
     res.setHeader("x-request-id", requestId);
 
@@ -141,7 +154,11 @@ export function createServer(app = createApp()) {
         }
         const r = authStore.register(parsed.data);
         if (!r.ok) return write(res, 409, errorBody("conflict", r.message, requestId));
-        return write(res, 201, { data: r.user, requestId } satisfies IApiSuccess<IAuthUser>);
+        // 注册后自动登录：直接返回 token + user（扁平结构，跟 api 包资源端点一致）
+        const session = authStore.login(parsed.data.username, parsed.data.password);
+        const accessToken = session?.accessToken ?? authStore.login(parsed.data.username, parsed.data.password)?.accessToken ?? "no-token";
+        const refreshToken = session?.refreshToken ?? "no-refresh";
+        return write(res, 201, { token: accessToken, refreshToken, user: r.user });
       }
 
       // ─── 6. /api/auth/login ───
@@ -158,13 +175,15 @@ export function createServer(app = createApp()) {
         }
         const session = authStore.login(parsed.data.username, parsed.data.password);
         if (!session) return write(res, 401, errorBody("auth", "用户名或密码错误", requestId));
-        return write(res, 200, { data: session, requestId });
+        // 扁平结构：{ token, refreshToken, expiresIn, user }
+        return write(res, 200, { token: session.accessToken, refreshToken: session.refreshToken, expiresIn: session.expiresIn, user: session.user });
       }
 
       // ─── 7. /api/auth/me ───
       if (AUTH_ME.test(pathname) && method === "GET") {
         if (!actor) return write(res, 401, errorBody("auth", "未登录", requestId));
-        return write(res, 200, { data: actor, requestId });
+        // 扁平结构：直接返回 user
+        return write(res, 200, actor);
       }
 
       // ─── 8. /scenario/* ───
@@ -250,10 +269,4 @@ export function docsHtml(specUrl: string): string {
 </body></html>`;
 }
 
-// ─── 默认启动脚本 ───
-if (import.meta.url.endsWith(import.meta.dirname + "/index.js")) {
-  const port = Number(process.env.PORT ?? 3000);
-  const app = createApp();
-  const server = createServer(app);
-  server.listen(port, () => app.log.info(`🚀 server 启动: http://localhost:${port}`));
-}
+// 自启动由 apps/server/src/index.ts 统一处理 —— 这里不 listen

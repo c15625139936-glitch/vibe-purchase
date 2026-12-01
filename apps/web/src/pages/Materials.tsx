@@ -5,7 +5,7 @@ import { PageHeader } from "./PageHeader.js";
 import { useProcurement } from "@vibe-purchase/hooks-business";
 import { MaterialName } from "@vibe-purchase/biz-components";
 
-const MAT_CODE_RE = /^MAT-[A-Z]\d{3}$/;
+const MAT_CODE_RE = /^MAT-[A-Z]\d{3,}$/;
 
 export function Materials() {
   const { hooks } = useProcurement();
@@ -26,8 +26,9 @@ export function Materials() {
   const handleSubmit = async () => {
     const v = await form.validateFields();
     try {
-      if (editing) await update.mutate({ ...v, id: editing.id });
-      else await create.mutate(v);
+      const payload = { status: "active", ...v };
+      if (editing) await update.mutate({ ...payload, id: editing.id });
+      else await create.mutate(payload);
       setModalOpen(false); list.refetch(); message.success("保存成功");
     } catch (e: any) { message.error(e?.message ?? "保存失败"); }
   };

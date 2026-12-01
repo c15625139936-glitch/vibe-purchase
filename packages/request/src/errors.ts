@@ -23,6 +23,7 @@ export class HttpError extends Error {
   public status?: number;
   public requestId: string;
   public retryAfterMs?: number;
+  public data?: unknown;
 
   constructor(params: {
     code: THttpErrorCode;
@@ -30,6 +31,7 @@ export class HttpError extends Error {
     status?: number;
     requestId: string;
     retryAfterMs?: number;
+    data?: unknown;
   }) {
     const msg = params.message ?? defaultMessage(params.code, params.status);
     super(msg);
@@ -37,6 +39,7 @@ export class HttpError extends Error {
     this.status = params.status;
     this.requestId = params.requestId;
     this.retryAfterMs = params.retryAfterMs;
+    this.data = params.data;
     this.name = "HttpError";
   }
 }

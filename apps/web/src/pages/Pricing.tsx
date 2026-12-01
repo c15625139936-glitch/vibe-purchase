@@ -26,6 +26,8 @@ export function Pricing() {
 
   const handleSubmit = async () => {
     const v = await form.validateFields();
+    // unitPrice: InputNumber 可能返回 number，必须显式转字符串
+    v.unitPrice = String(v.unitPrice);
     v.effectiveFrom = v.effectiveFrom ? v.effectiveFrom.format("YYYY-MM-DD") : dayjs().format("YYYY-MM-DD");
     try {
       if (editing) await update.mutate({ ...v, id: editing.id });

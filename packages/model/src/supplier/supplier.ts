@@ -9,7 +9,7 @@ export const supplier = defineModel({
     { logicalName: "id", zodSchema: z.string().uuid() },
     {
       logicalName: "supplierCode",
-      zodSchema: z.string().regex(/^SUP\d{4}$/).max(16),
+      zodSchema: z.string().regex(/^SUP\d{4,}$/).max(16),
       column: { unique: true },
     },
     {

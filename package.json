@@ -19,6 +19,7 @@
     "test:e2e:ui": "pnpm --filter @vibe-purchase/e2e test:e2e:ui"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "typescript": "catalog:"
   }
 }
