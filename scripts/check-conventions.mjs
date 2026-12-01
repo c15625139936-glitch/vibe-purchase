@@ -41,7 +41,7 @@ const DEP_WHITELIST = {
     "runtime-core", "runtime-mock",
   ],
   components: ["utils"],
-  "biz-components": ["hooks-business", "model", "utils", "mock", "request"],
+  "biz-components": ["hooks-business", "model", "utils", "mock", "request", "components"],
   api: [
     "repo", "model", "model-core", "contracts", "types",
     "log", "env-config", "db-core", "mock",

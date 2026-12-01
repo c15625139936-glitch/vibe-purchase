@@ -1,0 +1,39 @@
+{
+  "name": "@vibe-purchase/biz-components",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build && tsc -p tsconfig.dts.json",
+    "clean": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "antd": "^5.0.0"
+  },
+  "dependencies": {
+    "@vibe-purchase/components": "workspace:*",
+    "@vibe-purchase/hooks-business": "workspace:*",
+    "@vibe-purchase/model": "workspace:*",
+    "@vibe-purchase/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "@vitejs/plugin-react": "^4.6.0",
+    "react": "^19.1.0",
+    "@types/react": "^19.1.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "jsdom": "^26.0.0",
+    "antd": "^5.29.3"
+  }
+}
