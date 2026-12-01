@@ -17,6 +17,8 @@ export function AppProvider(props: IAppProviderProps) {
   const runtime = useMemo(() => {
     return createBusinessRuntime({
       mode: props.mode ?? APP_MODE,
+      //mode: "mock",
+
       baseUrl: props.baseUrl ?? API_BASE_URL,
       tokenStore,
     });
