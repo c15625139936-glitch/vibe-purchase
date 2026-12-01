@@ -30,6 +30,58 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  apps/server:
+    dependencies:
+      '@vibe-purchase/api':
+        specifier: workspace:*
+        version: link:../../packages/api
+      '@vibe-purchase/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@vibe-purchase/db-core':
+        specifier: workspace:*
+        version: link:../../packages/db-core
+      '@vibe-purchase/env-config':
+        specifier: workspace:*
+        version: link:../../packages/env-config
+      '@vibe-purchase/log':
+        specifier: workspace:*
+        version: link:../../packages/log
+      '@vibe-purchase/mock':
+        specifier: workspace:*
+        version: link:../../packages/mock
+      '@vibe-purchase/model':
+        specifier: workspace:*
+        version: link:../../packages/model
+      '@vibe-purchase/model-core':
+        specifier: workspace:*
+        version: link:../../packages/model-core
+      '@vibe-purchase/repo':
+        specifier: workspace:*
+        version: link:../../packages/repo
+      '@vibe-purchase/request':
+        specifier: workspace:*
+        version: link:../../packages/request
+      '@vibe-purchase/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.7
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vite:
+        specifier: 'catalog:'
+        version: 7.3.8(@types/node@22.20.7)
+      vitest:
+        specifier: 'catalog:'
+        version: 3.2.7(@types/node@22.20.7)(jsdom@26.1.0)
+      zod:
+        specifier: 'catalog:'
+        version: 3.25.76
+
   packages/api:
     dependencies:
       '@vibe-purchase/contracts':
