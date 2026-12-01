@@ -46,7 +46,7 @@ const DEP_WHITELIST = {
     "repo", "model", "model-core", "contracts", "types",
     "log", "env-config", "db-core", "mock",
   ],
-  pdf: ["utils", "log"],
+  pdf: ["utils", "contracts"],
   // apps 下的包不参与依赖方向校验（但会拦 apps/server 被包引用）
 };
 

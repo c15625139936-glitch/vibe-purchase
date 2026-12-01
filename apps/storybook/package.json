@@ -1,0 +1,31 @@
+{
+  "name": "@vibe-purchase/storybook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf storybook-static"
+  },
+  "dependencies": {
+    "@vibe-purchase/components": "workspace:*",
+    "@vibe-purchase/biz-components": "workspace:*",
+    "@vibe-purchase/hooks-business": "workspace:*",
+    "@vibe-purchase/request-react": "workspace:*",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "antd": "^5.29.3",
+    "dayjs": "^1.11.23"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@storybook/react": "10.6.9",
+    "@storybook/react-vite": "10.6.9",
+    "@storybook/addon-links": "10.6.9",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "storybook": "10.6.9"
+  }
+}
