@@ -24,7 +24,8 @@ export default defineConfig({
   // ==== 双 webServer ====
   webServer: [
     {
-      command: `${killPort(SERVER_PORT)}cd ${root} && PORT=${SERVER_PORT} pnpm --filter @vibe-purchase/server build && PORT=${SERVER_PORT} pnpm --filter @vibe-purchase/server start`,
+      // SEED_MOCK=0：e2e 断言的是精确行数，跑在空库上更稳定
+      command: `${killPort(SERVER_PORT)}cd ${root} && PORT=${SERVER_PORT} pnpm --filter @vibe-purchase/server build && PORT=${SERVER_PORT} SEED_MOCK=0 pnpm --filter @vibe-purchase/server start`,
       port: SERVER_PORT,
       cwd: root,
       reuseExistingServer: false,

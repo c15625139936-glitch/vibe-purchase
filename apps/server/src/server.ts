@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { createRepositories } from "@vibe-purchase/repo";
 import { registerAllResources, createApi, generateOpenAPI } from "@vibe-purchase/api";
+import { dataset, DATASET_ORDER } from "@vibe-purchase/mock";
 import type { IHttpRequest, IHttpResponse } from "@vibe-purchase/api";
 import type { IApiErrorBody, IApiSuccess } from "@vibe-purchase/contracts";
 import { registerSchema, loginSchema, type IAuthUser } from "@vibe-purchase/contracts";
@@ -60,7 +61,6 @@ const SCENARIO = /^\/scenario\/(empty|error500|slow)$/;
 export interface IAppOptions {
   env?: "dev" | "prod" | "test";
   log?: ILogger;
-  seedMock?: boolean;
 }
 
 export function createApp(opts: IAppOptions = {}) {
@@ -78,6 +78,24 @@ export function createApp(opts: IAppOptions = {}) {
   });
 
   return { env, log, client, repos, registry, api };
+}
+
+// ─── seedDemoData：把 packages/mock 的固定 seed 灌进内存库 ───
+// dataset 里每行都是 snake_case（store 内部格式），按外键拓扑顺序插入即可。
+export async function seedDemoData(client: {
+  insert(table: string, row: Record<string, unknown>): Promise<{ ok: boolean; error?: unknown }>;
+}): Promise<{ table: string; count: number }[]> {
+  const summary: { table: string; count: number }[] = [];
+  for (const table of DATASET_ORDER) {
+    const rows = (dataset as unknown as Record<string, Record<string, unknown>[]>)[table] ?? [];
+    let ok = 0;
+    for (const row of rows) {
+      const res = await client.insert(table, { ...row });
+      if (res.ok) ok += 1;
+    }
+    summary.push({ table, count: ok });
+  }
+  return summary;
 }
 
 // ─── createServer：返回 Node http.Server ───

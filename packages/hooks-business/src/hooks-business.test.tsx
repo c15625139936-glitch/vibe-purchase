@@ -122,7 +122,7 @@ describe("entity-api HTTP 行为", () => {
     expect(called[0]).toBe("/suppliers/abc-123");
   });
 
-  it("create 用 snake_case body", async () => {
+  it("create 用 camelCase body（服务端 repo 层负责 toRow 转列名）", async () => {
     let capturedBody: Record<string, unknown> | undefined;
     const http = makeFakeHttp({
       async post<T = unknown>(_path: string, body?: unknown): Promise<T> {
@@ -133,8 +133,8 @@ describe("entity-api HTTP 行为", () => {
     const api = createEntityApi(supplier, http);
     await api.create({ supplierCode: "SUP0001", name: "X" });
     expect(capturedBody).toBeDefined();
-    expect(capturedBody!).toHaveProperty("supplier_code");
-    expect(capturedBody).not.toHaveProperty("supplierCode");
+    expect(capturedBody!).toHaveProperty("supplierCode");
+    expect(capturedBody).not.toHaveProperty("supplier_code");
   });
 
   it("unknown filter 不会传到 URL", async () => {

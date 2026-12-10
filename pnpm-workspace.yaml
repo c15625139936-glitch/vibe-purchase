@@ -3,7 +3,7 @@ packages:
   - "packages/*"
 
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: true
 
 # 版本只在 catalog 里写一次，各包用 "catalog:" 引用
 catalog:

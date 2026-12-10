@@ -100,8 +100,8 @@ describe("S13 BFF — /api/auth/register", () => {
   it("POST 合法 → 201 + user", async () => {
     const r = await req("/api/auth/register", "POST", { username: "alice_bff", password: GOOD_PW, displayName: "Alice" });
     expect(r.status).toBe(201);
-    expect(r.body.data.username).toBe("alice_bff");
-    expect(r.body.data.id).toBeTruthy();
+    expect(r.body.user.username).toBe("alice_bff");
+    expect(r.body.user.id).toBeTruthy();
   });
   it("POST 重复 → 409", async () => {
     const r = await req("/api/auth/register", "POST", { username: "alice_bff", password: GOOD_PW });
@@ -119,8 +119,8 @@ describe("S13 BFF — /api/auth/login + Bearer", () => {
   it("POST 正确密码 → 200 + session", async () => {
     const r = await req("/api/auth/login", "POST", { username: "alice_bff", password: GOOD_PW });
     expect(r.status).toBe(200);
-    expect(r.body.data.accessToken).toBeTruthy();
-    expect(r.body.data.expiresIn).toBeGreaterThan(0);
+    expect(r.body.token).toBeTruthy();
+    expect(r.body.expiresIn).toBeGreaterThan(0);
   });
   it("POST 错误密码 → 401", async () => {
     const r = await req("/api/auth/login", "POST", { username: "alice_bff", password: BAD_PW });
@@ -132,10 +132,10 @@ describe("S13 BFF — /api/auth/login + Bearer", () => {
   });
   it("GET /api/auth/me 有 Bearer → 200", async () => {
     const login = await req("/api/auth/login", "POST", { username: "alice_bff", password: GOOD_PW });
-    const token = login.body.data.accessToken;
+    const token = login.body.token;
     const r = await req("/api/auth/me", "GET", undefined, { Authorization: `Bearer ${token}` });
     expect(r.status).toBe(200);
-    expect(r.body.data.username).toBe("alice_bff");
+    expect(r.body.username).toBe("alice_bff");
   });
 });
 
@@ -145,7 +145,7 @@ describe("S13 BFF — /api/* 透传", () => {
   beforeAll(async () => {
     await req("/api/auth/register", "POST", { username: "bob_bff", password: GOOD_PW, displayName: "Bob" });
     const l = await req("/api/auth/login", "POST", { username: "bob_bff", password: GOOD_PW });
-    token = l.body.data.accessToken;
+    token = l.body.token;
   });
 
   it("GET /api/suppliers → 200 + items + total + Bearer 必需", async () => {
@@ -170,7 +170,7 @@ describe("S13 BFF — Idempotency-Key", () => {
   beforeAll(async () => {
     await req("/api/auth/register", "POST", { username: "carol_bff", password: GOOD_PW, displayName: "Carol" });
     const l = await req("/api/auth/login", "POST", { username: "carol_bff", password: GOOD_PW });
-    token = l.body.data.accessToken;
+    token = l.body.token;
   });
 
   it("相同 key 两次 POST → 第二次 x-idempotent-replayed=1", async () => {

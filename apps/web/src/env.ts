@@ -4,7 +4,13 @@ import { z } from "zod";
 const WEB_SCHEMA = z.object({
   VITE_APP_ENV: z.enum(["dev", "prod", "test"]).default("dev"),
   VITE_API_MODE: z.enum(["mock", "server"]).default("mock"),
-  VITE_API_BASE_URL: z.string().url().optional(),
+  // 允许两种写法：同源相对路径（"/api"，由 vite proxy / 网关转发）或完整 URL
+  VITE_API_BASE_URL: z
+    .string()
+    .refine((v) => v.startsWith("/") || /^https?:\/\/[^\s]+$/.test(v), {
+      message: "必须是 / 开头的相对路径或 http(s) 完整地址",
+    })
+    .optional(),
 });
 
 const rawEnv = import.meta.env as unknown as Record<string, string | undefined>;

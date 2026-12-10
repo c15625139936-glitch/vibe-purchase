@@ -14,9 +14,10 @@
     "typecheck": "pnpm -r typecheck",
     "clean": "pnpm -r clean",
     "check:conventions": "node scripts/check-conventions.mjs",
-    "verify": "pnpm typecheck && pnpm test && pnpm check:conventions",
+    "verify": "pnpm build && pnpm typecheck && pnpm test && pnpm check:conventions",
     "test:e2e": "pnpm --filter @vibe-purchase/e2e test:e2e",
-    "test:e2e:ui": "pnpm --filter @vibe-purchase/e2e test:e2e:ui"
+    "test:e2e:ui": "pnpm --filter @vibe-purchase/e2e test:e2e:ui",
+    "dev:server": "pnpm --filter @vibe-purchase/server build && node apps/server/dist/index.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
