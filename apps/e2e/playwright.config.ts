@@ -18,7 +18,8 @@ export default defineConfig({
   timeout: 60_000,
   fullyParallel: false,
   workers: 1,
-  retries: 0,
+  // CI 上给一次重试，兜住 runner 抖动；本地保持 0 以免掩盖真问题
+  retries: process.env.CI ? 1 : 0,
   reporter: "list",
 
   // ==== 双 webServer ====

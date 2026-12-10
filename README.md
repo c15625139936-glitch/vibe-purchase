@@ -63,7 +63,7 @@ pnpm test:e2e
 
 端到端用例会自己拉起 BFF（3987）和前端（4987，走生产构建 + preview），覆盖登录/注册、看板、业务 CRUD、合同提交流转与导出、菜单导航共 12 条。为了让"精确行数"类断言稳定，e2e 里的 BFF 用 `SEED_MOCK=0` 跑空库。
 
-仓库自带 GitHub Actions（`.github/workflows/ci.yml`），push 与 PR 上跑的就是 `pnpm install --frozen-lockfile && pnpm verify`。
+仓库自带 GitHub Actions（`.github/workflows/ci.yml`），两个 job：`verify`（`pnpm install --frozen-lockfile && pnpm verify`，约 1.5 分钟）和 `e2e`（`needs: verify`，装 chromium 后跑 `pnpm test:e2e`，失败时把 `test-results` 与 `playwright-report` 作为 artifact 上传）。
 
 > 顺序有讲究：`typecheck` 读取的是各包 `dist/*.d.ts`，所以必须先 `build`。`pnpm verify` 已经按 build → typecheck → test → check:conventions 排好。
 

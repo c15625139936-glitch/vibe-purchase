@@ -85,8 +85,23 @@ export async function selectOption(
   await page.getByRole("option", { name: optionText as string }).first().click();
 }
 
+const SELECT_ITEM = ".ant-select-item-option";
+
 /**
- * Modal 内 Select 选择（antd Select 在 Modal 里 dropdown 会被 mask 遮挡）
+ * 从"当前真正打开的那个" dropdown 里挑第 N 项。
+ * 关键点：antd 会把关掉的 dropdown 留在 DOM 里（加 .ant-select-dropdown-hidden），
+ * 所以不能直接取 .last()，否则会拿到上一个 Select 的僵尸面板，等 60 秒也等不到选项。
+ */
+async function pickFromOpenDropdown(page: Page, optionIndex: number) {
+  const dropdown = page.locator(".ant-select-dropdown:not(.ant-select-dropdown-hidden)").last();
+  const item = dropdown.locator(SELECT_ITEM).nth(optionIndex);
+  await item.waitFor({ state: "visible", timeout: 15_000 });
+  await item.scrollIntoViewIfNeeded();
+  await item.click();
+}
+
+/**
+ * Modal 内 Select 选择
  * @param page Playwright page
  * @param index Modal 内第几个 Select（0-based）
  * @param optionIndex 选第几个 option（0-based）
@@ -96,18 +111,10 @@ export async function selectModalOption(
   index: number = 0,
   optionIndex: number = 0,
 ) {
-  // 1. force click Modal 内第 index 个 Select
-  const selector = page.locator(".ant-modal .ant-select-selector").nth(index);
-  await selector.click({ force: true, timeout: 10_000 });
-  await page.waitForTimeout(800);
-
-  // 2. 找最新的 dropdown（.last() 因为它最后打开）
-  const dropdown = page.locator(".ant-select-dropdown").last();
-  const item = dropdown.locator(".ant-select-item").nth(optionIndex);
-
-  // 3. scroll into viewport 再 force click
-  await item.evaluate((el: Element) => el.scrollIntoView());
-  await item.click({ force: true, timeout: 10_000 });
+  // 先等 Modal 真正挂载完，避免点到动画中的表单
+  await page.locator(".ant-modal-content").last().waitFor({ state: "visible", timeout: 10_000 });
+  await page.locator(".ant-modal .ant-select-selector").nth(index).click();
+  await pickFromOpenDropdown(page, optionIndex);
 }
 
 /**
@@ -120,15 +127,10 @@ export async function selectModalByLabel(
   labelRegex: RegExp,
   optionIndex: number = 0,
 ) {
+  await page.locator(".ant-modal-content").last().waitFor({ state: "visible", timeout: 10_000 });
   const formItem = page.locator(".ant-modal .ant-form-item").filter({ hasText: labelRegex }).first();
-  const selector = formItem.locator(".ant-select-selector").first();
-  await selector.click({ force: true, timeout: 10_000 });
-  await page.waitForTimeout(800);
-
-  const dropdown = page.locator(".ant-select-dropdown").last();
-  const item = dropdown.locator(".ant-select-item").nth(optionIndex);
-  await item.evaluate((el: Element) => el.scrollIntoView());
-  await item.click({ force: true, timeout: 10_000 });
+  await formItem.locator(".ant-select-selector").first().click();
+  await pickFromOpenDropdown(page, optionIndex);
 }
 
 /** 点表格行内按钮（可以是 <button> 或 <a>，文字可用正则匹配，如 /编\s*辑/ /删\s*除/ /提\s*交/ /导\s*出/） */
